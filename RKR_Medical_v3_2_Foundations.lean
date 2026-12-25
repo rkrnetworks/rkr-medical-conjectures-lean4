@@ -1,5 +1,5 @@
 /-
- RKR Medical — Formal Lean 4 Mathematical Foundations (v2.0)
+ RKR Medical — Formal Lean 4 Mathematical Foundations (v3.2)
  General theorems proven by induction and algebra over arbitrary inputs:
    1. Exact Pascal combinatorics & binomial row-sum identity (sumChoose n = 2^n)
    2. Exact Bonferroni-Holm FWER union-bound theorem for arbitrary n hypotheses
@@ -10,7 +10,7 @@
  Author: RKR Networks LLP
 -/
 
-namespace RKR.Medical.V2.Foundations
+namespace RKR.Medical.V3_2.Foundations
 
 -- 1. Exact Combinatorics & Symmetric Binomial Denominator (sum = 2^n)
 def choose : Nat → Nat → Nat
@@ -191,4 +191,77 @@ theorem falsification_monotone (majN majD minN minD k1 k2 : Int)
     rw [Int.sub_mul]
   omega
 
-end RKR.Medical.V2.Foundations
+-- 6. Exact Wet-Lab Replicate Power Monotonicity
+theorem wetlab_power_monotone (n1 n2 headroom floorVal : Int)
+    (hHead : headroom ≥ 0)
+    (hLe : n1 ≤ n2)
+    (hPass : n1 * headroom ≥ floorVal) :
+    n2 * headroom ≥ floorVal := by
+  have hDiff : (n2 - n1) * headroom ≥ 0 := Int.mul_nonneg (by omega) hHead
+  have hExp : n2 * headroom - n1 * headroom = (n2 - n1) * headroom := by
+    rw [Int.sub_mul]
+  omega
+
+-- 7. Closed-Loop Pascal Absorption Identity & Equivalence to Iterative Evaluator
+theorem choose_absorption : ∀ (n k : Nat),
+    choose n k * (n - k) = choose n (k + 1) * (k + 1)
+  | 0, k => by
+      cases k <;> simp [choose]
+  | n + 1, 0 => by
+      cases n with
+      | zero => simp [choose]
+      | succ m =>
+          have ih := choose_absorption (m + 1) 0
+          simp only [choose, choose_zero_right] at ih ⊢
+          omega
+  | n + 1, k + 1 => by
+      have ih1 := choose_absorption n k
+      have ih2 := choose_absorption n (k + 1)
+      by_cases h : k + 1 ≤ n
+      · have h1 : n + 1 - (k + 1) = n - k := by omega
+        have h2 : n - k = (n - (k + 1)) + 1 := by omega
+        simp only [choose, h1]
+        have hLHS : (choose n k + choose n (k + 1)) * (n - k) =
+                    choose n k * (n - k) + choose n (k + 1) * (n - (k + 1)) + choose n (k + 1) := by
+          rw [Nat.add_mul]
+          have h3 : choose n (k + 1) * (n - k) = choose n (k + 1) * (n - (k + 1)) + choose n (k + 1) := by
+            rw [h2, Nat.mul_succ]
+          omega
+        have hRHS : (choose n (k + 1) + choose n (k + 1 + 1)) * (k + 1 + 1) =
+                    choose n (k + 1) * (k + 1) + choose n (k + 1) + choose n (k + 1 + 1) * (k + 1 + 1) := by
+          rw [Nat.add_mul]
+          have h4 : choose n (k + 1) * (k + 1 + 1) = choose n (k + 1) * (k + 1) + choose n (k + 1) :=
+            Nat.mul_succ _ _
+          omega
+        omega
+      · have hgt1 : n < k + 1 := by omega
+        have hgt2 : n < k + 2 := by omega
+        have hgt3 : n + 1 < k + 2 := by omega
+        have hsub : n + 1 - (k + 1) = 0 := by omega
+        simp [choose_gt (n + 1) (k + 2) hgt3, hsub]
+
+def binomIter : Nat → Nat → Nat → Nat → Nat
+  | _, _, 0, acc => acc
+  | n, i, r + 1, acc => binomIter n (i + 1) r (acc * (n - i) / (i + 1))
+
+theorem binomIter_eq_choose : ∀ (r n i : Nat),
+    binomIter n i r (choose n i) = choose n (i + r)
+  | 0, n, i => by simp [binomIter]
+  | r + 1, n, i => by
+      simp only [binomIter]
+      have habs : choose n i * (n - i) = choose n (i + 1) * (i + 1) := choose_absorption n i
+      have hdiv : choose n i * (n - i) / (i + 1) = choose n (i + 1) := by
+        rw [habs, Nat.mul_div_cancel _ (Nat.succ_pos i)]
+      rw [hdiv]
+      have ih := binomIter_eq_choose r n (i + 1)
+      have hidx : i + 1 + r = i + (r + 1) := by omega
+      rw [hidx] at ih
+      exact ih
+
+theorem binom_from_zero_eq_choose (n k : Nat) :
+    binomIter n 0 k 1 = choose n k := by
+  have h := binomIter_eq_choose k n 0
+  rw [choose_zero_right n, Nat.zero_add] at h
+  exact h
+
+end RKR.Medical.V3_2.Foundations

@@ -1,10 +1,10 @@
 /-
- RKR Medical — Formal Lean 4 Master Catalog & Structural Integrity Proof (v2.0)
+ RKR Medical — Formal Lean 4 Master Catalog & Structural Integrity Proof (v3.2)
  Zero Mathlib | Zero Sorry | Zero native_decide
  Author: RKR Networks LLP
 -/
 
-namespace RKR.Medical.Conjectures.V2.Master262
+namespace RKR.Medical.Conjectures.V3_2.Master262
 
 set_option maxRecDepth 8192
 
@@ -41,4 +41,4 @@ theorem all262_zero_patent_overlap :
     all262Ids.all (fun id => !(patentedList.contains id)) = true := by
   decide
 
-end RKR.Medical.Conjectures.V2.Master262
+end RKR.Medical.Conjectures.V3_2.Master262

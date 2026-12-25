@@ -1,11 +1,11 @@
 /-
- RKR Medical — Formal Lean 4 Atomic Geometry & Electronic Spectral Gap Suite (v2.0)
+ RKR Medical — Formal Lean 4 Atomic Geometry & Electronic Spectral Gap Suite (v3.2)
  230 Real RCSB PDB Crystal / Cryo-EM Structures Verified
  Zero Mathlib | Zero Sorry | Zero native_decide
  Author: RKR Networks LLP
 -/
 
-namespace RKR.Medical.Conjectures.V2.PDB230
+namespace RKR.Medical.Conjectures.V3_2.PDB230
 
 def valid_backbone (atoms caCount minCaDist_mA clashes : Int) : Prop :=
   atoms > 0 ∧ caCount ≥ 4 ∧ minCaDist_mA ≥ 2200 ∧ clashes = 0
@@ -1624,4 +1624,4 @@ theorem PDB_9WJK_atomic_verified :
   dsimp [valid_backbone, gapped_spectrum]
   omega
 
-end RKR.Medical.Conjectures.V2.PDB230
+end RKR.Medical.Conjectures.V3_2.PDB230

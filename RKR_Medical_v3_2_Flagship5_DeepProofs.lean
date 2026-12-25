@@ -1,5 +1,5 @@
 /-
- RKR Medical — Flagship 5 Deep Multi-Theorem Lean 4 Certificates (v2.0)
+ RKR Medical — Flagship 5 Deep Multi-Theorem Lean 4 Certificates (v3.2)
  Covers:
    - Conjecture 26  (Human RNase L mRNA religation & ribosome A-site pausing)
    - Conjecture 25  (Human LINC03112 42-aa vertebrate microprotein + human ORF caveat)
@@ -10,7 +10,7 @@
  Author: RKR Networks LLP
 -/
 
-namespace RKR.Medical.V2.Flagship5
+namespace RKR.Medical.V3_2.Flagship5
 
 def T_cross (majN majD minN minD : Int) : Int :=
   majN * minD - minN * majD
@@ -106,4 +106,4 @@ theorem C318_real_pdb_1EMH_1AKZ_verified :
   dsimp [valid_backbone, gapped_spectrum]
   omega
 
-end RKR.Medical.V2.Flagship5
+end RKR.Medical.V3_2.Flagship5
